@@ -51,27 +51,44 @@ float AudioPluginAudioProcessor::calculateOutput(float x, BiquadParameters& para
     return y;
 }
 
-void AudioPluginAudioProcessor::myFFT(std::vector<float>& currentBuffer, std::vector<float>& result, std::size_t size) {
-    if (size == 1)
+void AudioPluginAudioProcessor::myFFT(std::vector<std::complex<float>>& currentBuffer, std::vector<std::complex<float>>& result, std::size_t size) {
+    if (size == 1) {
+        result[0] = currentBuffer[0];
         return ;
+    }
 
-    std::vector<float> even(size/2);
-    std::vector<float> odd(size/2);
+    std::vector<std::complex<float>> sub_even(size/2);
+    std::vector<std::complex<float>> sub_odd(size/2);
 
-    for (std::size_t i = 0; i < size; i++) {
-        
+    for (std::size_t i = 0; i < (size / 2); i++) {
+		sub_even[i] = currentBuffer[2 * i];
+		sub_odd[i] = currentBuffer[2 * i + 1];
+    }
+
+    std::vector<std::complex<float>> even(size/2);
+    std::vector<std::complex<float>> odd(size/2);
+
+	this->myFFT(sub_even, even, size / 2);
+	this->myFFT(sub_odd, odd, size / 2);
+
+    for (unsigned int k = 0; k < size / 2; k++) {
+        float angle = -2.0f * M_PI * k / size;
+        std::complex<float> twiddle = std::polar(1.0f, angle) * odd[k];
+
+        result[k] = even[k] + twiddle;
+        result[k + size / 2] = even[k] - twiddle;
     }
 }
 
-void AudioPluginAudioProcessor::computeFFTBuffer(float* buffer, std::vector<float>& fftResult, int numSamples) {
+void AudioPluginAudioProcessor::computeFFTBuffer(float* buffer, std::vector<std::complex<float>>& fftResult, int numSamples) {
     this->fftFinished = false;
 
-    std::vector<float> copyBuffer = {};
+    std::vector<std::complex<float>> copyBuffer(numSamples);
 
-    for (std::size_t i = 0; i < numSamples; i++) 
-        copyBuffer.push_back(buffer[i]);
-    
+    for (int i = 0; i < numSamples; i++)
+        copyBuffer[i] = buffer[i];
 
+    this->myFFT(copyBuffer, fftResult, static_cast<std::size_t>(numSamples));
 
     this->fftFinished = true;
 }
@@ -80,7 +97,7 @@ std::vector<float> AudioPluginAudioProcessor::fetchFFTResult() {
     std::vector<float> resultingFFT = {};
 
     for (std::size_t i = 0; i < this->fftResult[0].size(); i++) {
-        resultingFFT.push_back(std::max(this->fftResult[0][i], this->fftResult[1][i]));
+        resultingFFT.push_back(std::max(this->fftResult[0][i].real(), this->fftResult[1][i].real()));
     }
 
     return resultingFFT;
@@ -90,7 +107,7 @@ bool AudioPluginAudioProcessor::isFFTDone() {
     return this->fftFinished;
 }
 
-void AudioPluginAudioProcessor::useEQ(float* buffer, int numSamples, int channel, std::vector<float>& fftResult) {
+void AudioPluginAudioProcessor::useEQ(float* buffer, int numSamples, int channel,  std::vector<std::complex<float>>& fftResult) {
     for (int i = 0; i < numSamples; i++) {
         float bufferSample = buffer[i];
 
@@ -114,10 +131,11 @@ void AudioPluginAudioProcessor::resetEQState(int numSamples) {
     }
 
     this->fftResult.clear();
-    this->fftResult.reserve(2);
+    this->fftResult.resize(2);
     for (std::size_t i = 0; i < numSamples; i++) {
-        this->fftResult[0][i] = 0.0f;
-        this->fftResult[1][i] = 0.0f;
+        this->fftResult[0].push_back(0.0f);
+        this->fftResult[1].push_back(0.0f);
     }
+    this->fftFinished = false;
 }
 

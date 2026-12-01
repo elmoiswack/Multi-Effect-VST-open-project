@@ -73,7 +73,7 @@ public:
 
     void eqInit();
     void eqPaint(juce::Graphics& g);
-    juce::Path eqComputeWaveform(juce::Rectangle<float>& waveformRect);
+    void eqComputeWaveform(juce::Rectangle<float>& waveformRect, juce::Graphics& g);
     void eqResized();
     void eqHandler();
 

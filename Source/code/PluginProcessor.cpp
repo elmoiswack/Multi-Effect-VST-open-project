@@ -89,6 +89,7 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
     this->currentSampleRate = sampleRate;
+    
     this->resetEQState(samplesPerBlock);
 
 }

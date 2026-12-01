@@ -2,6 +2,12 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Parameters.hpp"
+#include <complex.h>
+#include <math.h>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 enum class ProcessingIndex {
     REVERB,
@@ -73,11 +79,11 @@ public:
     void computeHighCutCoefficients(BiquadParameters& params, float highFreq);
     void updateEQCoefficients();
     float calculateOutput(float x, BiquadParameters& parameters, BiquadState& state);
-    void useEQ(float* buffer, int numSamples, int channel, std::vector<float>& fftResult);
+    void useEQ(float* buffer, int numSamples, int channel,  std::vector<std::complex<float>>& fftResult);
     void resetEQState(int numSamples);
 
-    void computeFFTBuffer(float* buffer, std::vector<float>& fftResult, int numSamples);
-    void myFFT(std::vector<float>& currentBuffer, std::vector<float>& result, std::size_t size);
+    void computeFFTBuffer(float* buffer, std::vector<std::complex<float>>& fftResult, int numSamples);
+    void myFFT(std::vector<std::complex<float>>& currentBuffer, std::vector<std::complex<float>>& result, std::size_t size);
     std::vector<float> fetchFFTResult();
     bool isFFTDone();
 
@@ -95,7 +101,7 @@ private:
     int lowCutSlopes  = 1;
     int highCutSlopes = 1;
     
-    std::vector<std::vector<float>> fftResult;
+    std::vector<std::vector<std::complex<float>>> fftResult;
     bool fftFinished;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)

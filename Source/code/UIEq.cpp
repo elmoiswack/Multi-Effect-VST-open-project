@@ -67,15 +67,19 @@ void AudioPluginAudioProcessorEditor::eqHandler() {
 	};
 }
 
+void AudioPluginAudioProcessorEditor::eqComputeWaveform(juce::Rectangle<float>& waveformRect, juce::Graphics& g) {
+	std::vector<float> fftData = this->processorRef.fetchFFTResult();
+	int numSamples = static_cast<int>(fftData.size());
 
-
-juce::Path AudioPluginAudioProcessorEditor::eqComputeWaveform(juce::Rectangle<float>& waveformRect) {
-	juce::Path pathToDraw; 
-
-	//fetch fft result if ready from processor
-	//compute from result a path to fit
-
-	return pathToDraw;
+	for (int i = 1; i < numSamples; ++i) {
+        int width = static_cast<int>(waveformRect.getWidth());
+        int height = static_cast<int>(waveformRect.getHeight());
+        g.drawLine({(float)juce::jmap (i - 1, 0, numSamples - 1, 0, width),
+            juce::jmap(fftData[i - 1], 0.0f, 1.0f, (float) height, 0.0f),
+            (float)juce::jmap(i, 0, numSamples - 1, 0, width),
+            juce::jmap(fftData[i], 0.0f, 1.0f, (float) height, 0.0f) });
+		
+    }
 }
 
 void AudioPluginAudioProcessorEditor::eqPaint(juce::Graphics& g) {
@@ -88,7 +92,8 @@ void AudioPluginAudioProcessorEditor::eqPaint(juce::Graphics& g) {
 	g.fillRoundedRectangle(waveformRect, this->cornerSizeEffectArea);
 	g.drawRoundedRectangle(waveformRect, this->cornerSizeEffectArea, 5.0f);
 
-	//TODO: create path from incoming data to represent waveform
+	if (this->processorRef.isFFTDone())
+		eqComputeWaveform(waveformRect, g);
 
 	int x = static_cast<int>(this->effectArea.getX());
 	int y = static_cast<int>(this->effectArea.getY());
