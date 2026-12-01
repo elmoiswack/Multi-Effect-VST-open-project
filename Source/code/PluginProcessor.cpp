@@ -90,6 +90,8 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     // initialisation that you need..
     this->currentSampleRate = sampleRate;
     
+
+    this->resetDelayState(sampleRate, samplesPerBlock);
     this->resetEQState(samplesPerBlock);
 
 }
@@ -173,7 +175,8 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
                 break;
             case static_cast<int>(ProcessingIndex::DISTORTION):  
                 break;
-            case static_cast<int>(ProcessingIndex::DELAY):       
+            case static_cast<int>(ProcessingIndex::DELAY):
+                this->useDelay(channelData, channel, numSamples);
                 break;
             case static_cast<int>(ProcessingIndex::CHORUS):     
                 break;

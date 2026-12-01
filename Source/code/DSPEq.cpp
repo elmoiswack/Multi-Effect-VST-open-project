@@ -1,7 +1,6 @@
 #include "PluginProcessor.hpp"
 #include <cmath>
 
-
 void AudioPluginAudioProcessor::computeLowCutCoefficients(BiquadParameters& parameters, float lowFreq) {
 	float w0 = 2.f * static_cast<float>(M_PI * (lowFreq / this->currentSampleRate));
 	float cosw  = std::cos(w0);

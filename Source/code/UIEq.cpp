@@ -93,7 +93,7 @@ void AudioPluginAudioProcessorEditor::eqPaint(juce::Graphics& g) {
 	g.drawRoundedRectangle(waveformRect, this->cornerSizeEffectArea, 5.0f);
 
 	if (this->processorRef.isFFTDone())
-		eqComputeWaveform(waveformRect, g);
+		this->eqComputeWaveform(waveformRect, g);
 
 	int x = static_cast<int>(this->effectArea.getX());
 	int y = static_cast<int>(this->effectArea.getY());

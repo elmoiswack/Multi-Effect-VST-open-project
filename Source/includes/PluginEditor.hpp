@@ -65,7 +65,6 @@ public:
     void delayResized();
     void delayHandler();
 
-
     void chorusInit();
     void chorusPaint(juce::Graphics& g);
     void chorusResized();

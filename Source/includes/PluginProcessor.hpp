@@ -74,6 +74,11 @@ public:
 
     void initActiveChain();
 
+/////////////////////Delay Functions////////////////
+    void useDelay(float* buffer, int channel, int numSamples);
+    void copyBufferIntoCirc(float* buffer, int channel, int numSamples);
+    void resetDelayState(double sampleRate, int samplesPerBlock);
+
 /////////////////////EQ Functions////////////////
     void computeLowCutCoefficients(BiquadParameters& params, float lowFreq);
     void computeHighCutCoefficients(BiquadParameters& params, float highFreq);
@@ -93,6 +98,11 @@ private:
     double currentSampleRate;
     std::array<ProcessingIndex, 5> activeChain;
 
+/////////////////////Delay Params///////////////////
+    juce::AudioSampleBuffer delayCircBuffer;
+    int delayBufferSize;
+    int delayWriterPos;
+    
 /////////////////////EQ Params///////////////////
     BiquadParameters lowCutParameters;
     BiquadParameters highCutParameters;
