@@ -89,9 +89,8 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
     this->currentSampleRate = sampleRate;
-    this->resetEQState();
+    this->resetEQState(samplesPerBlock);
 
-    juce::ignoreUnused (samplesPerBlock);
 }
 
 void AudioPluginAudioProcessor::releaseResources()
@@ -178,14 +177,14 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
             case static_cast<int>(ProcessingIndex::CHORUS):     
                 break;
             case static_cast<int>(ProcessingIndex::EQ):
-                this->useEQ(channelData, numSamples, channel);
+                this->useEQ(channelData, numSamples, channel, this->fftResult[channel]);
                 break;
-            default: break;
+            default: 
+                break;
             }
         }
     }
     
-    this->computeFFTBuffer(buffer);
 }
 
 //==============================================================================

@@ -73,12 +73,12 @@ public:
     void computeHighCutCoefficients(BiquadParameters& params, float highFreq);
     void updateEQCoefficients();
     float calculateOutput(float x, BiquadParameters& parameters, BiquadState& state);
-    void useEQ(float* buffer, int numSamples, int channel);
-    void resetEQState();
+    void useEQ(float* buffer, int numSamples, int channel, std::vector<float>& fftResult);
+    void resetEQState(int numSamples);
 
-    void computeFFTBuffer(juce::AudioBuffer<float>& buffer);
-    void myFFT();
-    std::vector<float>& fetchFFTResult();
+    void computeFFTBuffer(float* buffer, std::vector<float>& fftResult, int numSamples);
+    void myFFT(std::vector<float>& currentBuffer, std::vector<float>& result, std::size_t size);
+    std::vector<float> fetchFFTResult();
     bool isFFTDone();
 
 private:
@@ -95,7 +95,7 @@ private:
     int lowCutSlopes  = 1;
     int highCutSlopes = 1;
     
-    std::vector<float> fftResult;
+    std::vector<std::vector<float>> fftResult;
     bool fftFinished;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)

@@ -51,61 +51,73 @@ float AudioPluginAudioProcessor::calculateOutput(float x, BiquadParameters& para
     return y;
 }
 
-void AudioPluginAudioProcessor::useEQ(float* buffer, int numSamples, int channel) {
+void AudioPluginAudioProcessor::myFFT(std::vector<float>& currentBuffer, std::vector<float>& result, std::size_t size) {
+    if (size == 1)
+        return ;
+
+    std::vector<float> even(size/2);
+    std::vector<float> odd(size/2);
+
+    for (std::size_t i = 0; i < size; i++) {
+        
+    }
+}
+
+void AudioPluginAudioProcessor::computeFFTBuffer(float* buffer, std::vector<float>& fftResult, int numSamples) {
+    this->fftFinished = false;
+
+    std::vector<float> copyBuffer = {};
+
+    for (std::size_t i = 0; i < numSamples; i++) 
+        copyBuffer.push_back(buffer[i]);
+    
+
+
+    this->fftFinished = true;
+}
+
+std::vector<float> AudioPluginAudioProcessor::fetchFFTResult() {
+    std::vector<float> resultingFFT = {};
+
+    for (std::size_t i = 0; i < this->fftResult[0].size(); i++) {
+        resultingFFT.push_back(std::max(this->fftResult[0][i], this->fftResult[1][i]));
+    }
+
+    return resultingFFT;
+}
+
+bool AudioPluginAudioProcessor::isFFTDone() {
+    return this->fftFinished;
+}
+
+void AudioPluginAudioProcessor::useEQ(float* buffer, int numSamples, int channel, std::vector<float>& fftResult) {
     for (int i = 0; i < numSamples; i++) {
         float bufferSample = buffer[i];
 
-        for (int index = 0; index < lowCutSlopes; index++)
+        for (int index = 0; index < this->lowCutSlopes; index++)
             bufferSample = calculateOutput(bufferSample, this->lowCutParameters, this->lowCutState[channel][index]);
 
-        for (int index = 0; index < lowCutSlopes; index++)
+        for (int index = 0; index < this->highCutSlopes; index++)
             bufferSample = calculateOutput(bufferSample, this->highCutParameters, this->highCutState[channel][index]);
 
         buffer[i] = bufferSample;
     }
+    this->computeFFTBuffer(buffer, fftResult, numSamples);
 }
 
-void AudioPluginAudioProcessor::resetEQState() {
+void AudioPluginAudioProcessor::resetEQState(int numSamples) {
     for (int channel = 0; channel < maxChannels; channel++) {
         for (int s = 0; s < maxSlopes; s++) {
             this->lowCutState[channel][s] = BiquadState{};
             this->highCutState[channel][s] = BiquadState{};
         }
     }
-}
 
-void AudioPluginAudioProcessor::myFFT() {
-
-
-}
-
-void AudioPluginAudioProcessor::computeFFTBuffer(juce::AudioBuffer<float>& buffer) {
-    this->fftFinished = false;
-    int numChannels = buffer.getNumChannels();
-    std::size_t numSamples = static_cast<std::size_t>(buffer.getNumSamples());
-    
-    if (numChannels == 0)
-        return ;
-
-    int channelIndex = 0;
-    std::vector<float> copyBuffer = {};
-
-    auto* channelData = buffer.getReadPointer(channelIndex);
-
-    for (std::size_t i = 0; i < numSamples; i++) 
-        copyBuffer.push_back(channelData[i]);
-    
-    if (numChannels > 1) {
-        channelIndex++;
-        channelData = buffer.getReadPointer(channelIndex);
-        
-        for (std::size_t i = 0; i < numSamples; i++) {
-            float currentSample = copyBuffer[i];
-            copyBuffer[i] = (currentSample + channelData[i]) / 2;
-        }
+    this->fftResult.clear();
+    this->fftResult.reserve(2);
+    for (std::size_t i = 0; i < numSamples; i++) {
+        this->fftResult[0][i] = 0.0f;
+        this->fftResult[1][i] = 0.0f;
     }
-
-    //convert copyBuffer to a complex<float> array
-        
-    this->fftFinished = true;
 }
+
