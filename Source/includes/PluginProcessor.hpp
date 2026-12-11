@@ -75,8 +75,9 @@ public:
     void initActiveChain();
 
 /////////////////////Delay Functions////////////////
-    void useDelay(float* buffer, int channel, int numSamples);
-    void copyBufferIntoCirc(float* buffer, int channel, int numSamples);
+    void useDelay(juce::AudioSampleBuffer& buffer, int channel);
+    void copyBufferIntoCirc(const float* buffer, int channel, int numSamples);
+    void updateDelayWriterPos(int numSamples);
     void resetDelayState(double sampleRate, int samplesPerBlock);
 
 /////////////////////EQ Functions////////////////

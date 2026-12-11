@@ -176,7 +176,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
             case static_cast<int>(ProcessingIndex::DISTORTION):  
                 break;
             case static_cast<int>(ProcessingIndex::DELAY):
-                this->useDelay(channelData, channel, numSamples);
+                this->useDelay(buffer, channel);
                 break;
             case static_cast<int>(ProcessingIndex::CHORUS):     
                 break;
@@ -189,6 +189,10 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         }
     }
     
+    if (std::find(this->activeChain.begin(), this->activeChain.end(), ProcessingIndex::DELAY) != this->activeChain.end()) {
+        this->updateDelayWriterPos(buffer.getNumSamples());
+    }
+
 }
 
 //==============================================================================
